@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <title>双年度香港薪俸税计算器 2025/26 & 2026/27</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <style>
+    :root {
+      --bg:linear-gradient(135deg,#4b6cb7 0%,#182848 100%);
+      --panel:#f7f9fb;
+      --accent:#2d89c8;
+      --accent-grad:linear-gradient(135deg,#2d89c8,#17649c);
+      --warn:#d97819;
+      --danger:#b3302a;
+      --success:#1f7a45;
+      --radius:16px;
+      --shadow:0 14px 32px -10px rgba(0,0,0,.28);
+    }
+    *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif;}
+    body{margin:0;background:var(--bg);color:#222;padding:18px;-webkit-font-smoothing:antialiased;}
+    h1{margin:0 0 16px;text-align:center;font-size:2.15rem;color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.35);}
+    .app{max-width:1720px;margin:0 auto;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+    header{background:linear-gradient(135deg,#1f3344,#2b4c63);color:#eaf3fa;padding:26px 34px 22px;}
+    header h2{margin:0 0 6px;font-size:1.15rem;}
+    header p{margin:4px 0;font-size:.78rem;opacity:.85;line-height:1.35;}
+    .flex{display:flex;gap:26px;flex-wrap:wrap;}
+    .panel{background:var(--panel);border-radius:18px;padding:20px 22px 26px;position:relative;box-shadow:0 6px 18px -6px rgba(0,0,0,.15);}
+    .panel.year2{background:#eef6fb;}
+    .panel h3{margin:0 0 14px;font-size:1rem;letter-spacing:.5px;display:flex;align-items:center;gap:.5em;}
+    .year-flag{background:#2d89c8;color:#fff;padding:4px 10px;border-radius:30px;font-size:.63rem;letter-spacing:.5px;font-weight:600;}
+    label{display:flex;justify-content:space-between;font-size:.7rem;text-transform:uppercase;letter-spacing:.45px;margin:0 0 4px;font-weight:600;color:#37505f;}
+    input[type=number],select{width:100%;padding:8px 10px;border:2px solid #dbe2e7;border-radius:10px;font-size:.84rem;background:#fff;transition:.25s;}
+    input[type=number]:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,137,200,.25);}
+    .grid-inline{display:flex;gap:10px;}
+    .grid-inline>div{flex:1;}
+    .divider{height:1px;background:linear-gradient(90deg,#cad5dc,#f1f5f7);margin:18px 0;}
+    .switch-row{display:flex;justify-content:space-between;align-items:center;margin:10px 0 14px;font-size:.68rem;}
+    .note{font-size:.6rem;color:#607689;line-height:1.25;margin-top:4px;}
+    button.action{width:100%;padding:13px 18px;border:none;background:var(--accent-grad);color:#fff;font-size:.9rem;font-weight:600;letter-spacing:.4px;border-radius:14px;cursor:pointer;margin-top:10px;display:flex;justify-content:center;align-items:center;gap:.55em;transition:.3s;}
+    button.action.secondary{background:linear-gradient(135deg,#556c7a,#455862);}
+    button.action:hover{transform:translateY(-3px);box-shadow:0 14px 26px -8px rgba(23,99,149,.55);}
+    .results-wrap{background:#132129;color:#f4fbff;padding:34px 34px 44px;border-top:5px solid #1d5f8c;}
+    .year-results{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:16px;}
+    .card{background:linear-gradient(135deg,#1e3542,#27495b);border:1px solid #355f72;border-radius:16px;padding:12px 14px 14px;position:relative;}
+    .card.year2{background:linear-gradient(135deg,#233d4b,#2d5363);border-color:#34708b;}
+    .card h4{margin:0 0 4px;font-size:.6rem;text-transform:uppercase;letter-spacing:.5px;opacity:.78;}
+    .card .value{font-size:1.05rem;font-weight:600;}
+    .card .sub{font-size:.5rem;opacity:.7;margin-top:4px;line-height:1.1;}
+    .card.accent{background:linear-gradient(135deg,#1e5983,#2174a6);border-color:#2a8dc7;}
+    .card.success{background:linear-gradient(135deg,#1b6f3d,#1e8150);border-color:#20915a;}
+    .card.warn{background:linear-gradient(135deg,#8a5a14,#c27012);border-color:#d8831f;}
+    .card.danger{background:linear-gradient(135deg,#842d2d,#a93226);border-color:#b74b43;}
+    .big-final{grid-column:1/-1;background:linear-gradient(135deg,#b3302a,#821f1a);padding:22px 26px;border-radius:20px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center;}
+    .big-final h2{margin:0;font-size:.95rem;letter-spacing:.5px;opacity:.88;}
+    .big-val{font-size:1.95rem;font-weight:700;letter-spacing:.8px;text-shadow:0 5px 16px rgba(0,0,0,.4);}
+    .warn-pill{display:inline-block;background:#ffdfb6;color:#8a520e;font-size:.55rem;padding:6px 9px;border-radius:10px;margin-top:6px;font-weight:600;}
+    .diff-box{grid-column:1/-1;background:linear-gradient(135deg,#2d3c47,#2a5168);border:1px solid #3b6a81;border-radius:18px;padding:18px 20px 20px;margin-top:20px;}
+    .diff-box h3{margin:0 0 10px;font-size:.8rem;letter-spacing:.45px;}
+    table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.66rem;background:#fff;color:#1d2f38;border-radius:12px;overflow:hidden;}
+    table thead{background:#2e5164;color:#fff;}
+    th,td{padding:6px 7px;text-align:left;}
+    tbody tr:nth-child(even){background:#edf3f6;}
+    tbody tr:hover{background:#e1ecf2;}
+    .prog-break{margin-top:10px;font-size:.55rem;background:#20333e;padding:10px 12px;border-radius:10px;white-space:pre-line;font-family:ui-monospace,Menlo,Consolas;}
+    footer{background:#16232c;color:#97b4c4;font-size:.56rem;padding:22px 30px 34px;line-height:1.45;}
+    .msg-line{font-size:.58rem;margin-top:6px;min-height:14px;color:#5b7485;}
+    .rent-conflict{color:#b3302a;font-size:.54rem;margin-top:4px;font-weight:600;}
+    .pay-box{grid-column:1/-1;background:linear-gradient(135deg,#1e2d38,#253c4a);border:1px solid #335464;border-radius:18px;padding:20px 22px 24px;margin-top:22px;}
+    .pay-box h3{margin:0 0 12px;font-size:.85rem;letter-spacing:.5px;}
+    .pay-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:6px;}
+    .pill-info{background:#214457;color:#d5edf8;font-size:.55rem;padding:6px 10px;border-radius:10px;display:inline-block;margin-top:8px;line-height:1.25;}
+    .split-val{font-size:1.05rem;font-weight:600;margin-top:4px;}
+    @media (max-width:1080px){.big-val{font-size:1.7rem;}}
+    @media (max-width:720px){h1{font-size:1.75rem;}}
+  </style>
+</head>
+<body>
+  <h1>双年度香港薪俸税计算器 (2025/26 & 2026/27)</h1>
+  <div class="app">
+    <header>
+      <h2>含租金扣除 / 房贷 vs 租金择优 / 双年度对比 / 简化缴税分期</h2>
+      <p>新增：按“Y1 Final + Y2 Final”合计税款 → 2027年 1月(75%) / 4月(25%) 分期；可切换为“Y1 Final + Y2 Provisional”基数。</p>
+    </header>
+
+    <div class="flex">
+      <!-- Year1 -->
+      <div class="panel" style="flex:1 1 480px;min-width:330px;">
+        <h3>① 2025/26 (Year1) <span class="year-flag">Y1</span></h3>
+        <label>月薪</label><input type="number" id="y1_monthly" placeholder="50000" min="0">
+        <label>月数</label><input type="number" id="y1_months" value="12" min="1" max="15">
+        <label>花红 / 佣金</label><input type="number" id="y1_bonus" placeholder="80000" min="0">
+        <label>其他收入</label><input type="number" id="y1_other" placeholder="0" min="0">
+        <label>住房福利</label><input type="number" id="y1_house" placeholder="0" min="0">
+
+        <div class="divider"></div>
+        <label>MPF</label><input type="number" id="y1_mpf" placeholder="18000" min="0" max="18000">
+        <label>进修</label><input type="number" id="y1_edu" placeholder="0" min="0" max="100000">
+        <label>住宅贷款利息</label><input type="number" id="y1_home" placeholder="0" min="0" max="100000">
+        <label>租金年度总额</label><input type="number" id="y1_rent_month" placeholder="240000" min="0">
+        <label>房贷 vs 租金策略</label>
+        <select id="y1_ded_strategy">
+          <option value="auto">自动择优</option>
+          <option value="loan">强制房贷</option>
+          <option value="rent">强制租金</option>
+        </select>
+        <div id="y1_rent_conflict" class="rent-conflict" style="display:none;">已输入房贷与租金，自动取较大者。</div>
+        <label>自愿医保 VHIS</label><input type="number" id="y1_vhis" placeholder="0" min="0">
+        <label>TVC+年金</label><input type="number" id="y1_tvc" placeholder="0" min="0" max="60000">
+        <label>慈善捐款</label><input type="number" id="y1_charity" placeholder="0" min="0">
+        <label>其他认可扣除</label><input type="number" id="y1_otherDed" placeholder="0" min="0">
+
+        <div class="divider"></div>
+        <label>婚姻状况</label>
+        <select id="y1_status">
+          <option value="single">单身/分别</option>
+          <option value="married_joint">已婚合并</option>
+          <option value="married_sep">已婚分别</option>
+        </select>
+        <div class="grid-inline">
+          <div><label>子女</label><input type="number" id="y1_child" min="0" max="12"></div>
+          <div><label>新生</label><input type="number" id="y1_child_new" min="0" max="12"></div>
+        </div>
+        <div class="grid-inline">
+          <div><label>≥60长辈</label><input type="number" id="y1_pOld" min="0" max="8"></div>
+          <div><label>≥60同住</label><input type="number" id="y1_pOldLive" min="0" max="8"></div>
+        </div>
+          <div class="grid-inline">
+            <div><label>55–59长辈</label><input type="number" id="y1_pMid" min="0" max="8"></div>
+            <div><label>55–59同住</label><input type="number" id="y1_pMidLive" min="0" max="8"></div>
+          </div>
+        <label>伤残受养人</label><input type="number" id="y1_disabled" min="0" max="10">
+        <label>兄弟姊妹供养</label><input type="number" id="y1_sibling" min="0" max="10">
+        <div class="switch-row"><span>自定义免税额</span><input type="checkbox" id="y1_customAllow_on"></div>
+        <input type="number" id="y1_customAllow_val" placeholder="覆盖免税额" style="display:none;">
+        <div class="note">未勾选=系统按明细汇总。</div>
+
+        <div class="divider"></div>
+        <h4 style="margin:0 0 8px;font-size:.68rem;">Provisional 参数</h4>
+        <label>上年度已评税</label><input type="number" id="y1_lastYearTax" placeholder="52000" min="0">
+        <label>已缴本年度 Provisional</label><input type="number" id="y1_provPaid" placeholder="0" min="0">
+        <div class="switch-row"><span>简化=沿用上年度税额</span><input type="checkbox" id="y1_simplifiedProv"></div>
+        <label>Provisional 手动调整</label><input type="number" id="y1_manualAdj" placeholder="0" min="-9999999">
+        <label>宽减模式</label>
+        <select id="y1_reductionMode">
+          <option value="auto">自动</option>
+          <option value="none">关闭</option>
+        </select>
+      </div>
+
+      <!-- Year2 -->
+      <div class="panel year2" style="flex:1 1 480px;min-width:330px;">
+        <h3>② 2026/27 (Year2) <span class="year-flag" style="background:#1f7a45;">Y2</span></h3>
+        <div class="switch-row">
+          <span>自动套用 Y1 并应用增长</span><input type="checkbox" id="y2_autoFill">
+        </div>
+        <div class="grid-inline">
+          <div><label>月薪增长%</label><input type="number" id="y2_growth_salary" placeholder="5"></div>
+          <div><label>花红变动%</label><input type="number" id="y2_growth_bonus" placeholder="0"></div>
+        </div>
+        <div class="grid-inline">
+          <div><label>住房福利变动%</label><input type="number" id="y2_growth_house" placeholder="0"></div>
+          <div><label>其他收入变动%</label><input type="number" id="y2_growth_other" placeholder="0"></div>
+        </div>
+        <label>月薪</label><input type="number" id="y2_monthly" placeholder="0">
+        <label>月数</label><input type="number" id="y2_months" value="12" min="1" max="15">
+        <label>花红 / 佣金</label><input type="number" id="y2_bonus" placeholder="0">
+        <label>其他收入</label><input type="number" id="y2_other" placeholder="0">
+        <label>住房福利</label><input type="number" id="y2_house" placeholder="0">
+
+        <div class="divider"></div>
+        <label>MPF</label><input type="number" id="y2_mpf" placeholder="18000" min="0" max="18000">
+        <label>进修</label><input type="number" id="y2_edu" placeholder="0" min="0" max="100000">
+        <label>住宅贷款利息</label><input type="number" id="y2_home" placeholder="0" min="0" max="100000">
+        <label>租金年度总额</label><input type="number" id="y2_rent_month" placeholder="0" min="0">
+        <label>房贷 vs 租金策略</label>
+        <select id="y2_ded_strategy">
+          <option value="auto">自动择优</option>
+          <option value="loan">强制房贷</option>
+          <option value="rent">强制租金</option>
+        </select>
+        <div id="y2_rent_conflict" class="rent-conflict" style="display:none;">已输入房贷与租金，自动择优。</div>
+        <label>自愿医保 VHIS</label><input type="number" id="y2_vhis" placeholder="0">
+        <label>TVC+年金</label><input type="number" id="y2_tvc" placeholder="0" min="0" max="60000">
+        <label>慈善捐款</label><input type="number" id="y2_charity" placeholder="0">
+        <label>其他认可扣除</label><input type="number" id="y2_otherDed" placeholder="0">
+
+        <div class="divider"></div>
+        <label>婚姻状况</label>
+        <select id="y2_status">
+          <option value="single">单身/分别</option>
+          <option value="married_joint">已婚合并</option>
+          <option value="married_sep">已婚分别</option>
+        </select>
+        <div class="grid-inline">
+          <div><label>子女</label><input type="number" id="y2_child" min="0" max="12"></div>
+          <div><label>新生</label><input type="number" id="y2_child_new" min="0" max="12"></div>
+        </div>
+        <div class="grid-inline">
+          <div><label>≥60长辈</label><input type="number" id="y2_pOld" min="0" max="8"></div>
+          <div><label>≥60同住</label><input type="number" id="y2_pOldLive" min="0" max="8"></div>
+        </div>
+        <div class="grid-inline">
+          <div><label>55–59长辈</label><input type="number" id="y2_pMid" min="0" max="8"></div>
+          <div><label>55–59同住</label><input type="number" id="y2_pMidLive" min="0" max="8"></div>
+        </div>
+        <label>伤残受养人</label><input type="number" id="y2_disabled" min="0" max="10">
+        <label>兄弟姊妹供养</label><input type="number" id="y2_sibling" min="0" max="10">
+        <div class="switch-row"><span>自定义免税额</span><input type="checkbox" id="y2_customAllow_on"></div>
+        <input type="number" id="y2_customAllow_val" placeholder="覆盖免税额" style="display:none;">
+
+        <div class="divider"></div>
+        <h4 style="margin:0 0 8px;font-size:.68rem;">Provisional 参数</h4>
+        <label>上年度已评税</label><input type="number" id="y2_lastYearTax" placeholder="留空=取Y1" min="0">
+        <label>已缴本年度 Provisional</label><input type="number" id="y2_provPaid" placeholder="0" min="0">
+        <div class="switch-row"><span>简化=沿用上年度税额</span><input type="checkbox" id="y2_simplifiedProv"></div>
+        <label>Provisional 手动调整</label><input type="number" id="y2_manualAdj" placeholder="0" min="-9999999">
+        <label>宽减模式</label>
+        <select id="y2_reductionMode">
+          <option value="auto">自动</option>
+          <option value="none">关闭</option>
+        </select>
+      </div>
+
+      <!-- Tax Params -->
+      <div class="panel" style="flex:1 1 400px;min-width:300px;">
+        <h3>③ 税制参数</h3>
+        <div style="background:#e9f2f7;border:1px solid #c8dbe6;border-radius:12px;padding:10px 12px;margin-bottom:14px;">
+          <div style="font-size:.64rem;font-weight:700;margin-bottom:6px;">Year1 税阶 & 税率</div>
+          <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));font-size:.54rem;">
+            <div><div>Band1</div><input id="y1_band1" type="number" value="50000"></div>
+            <div><div>Band2</div><input id="y1_band2" type="number" value="50000"></div>
+            <div><div>Band3</div><input id="y1_band3" type="number" value="50000"></div>
+            <div><div>Band4</div><input id="y1_band4" type="number" value="50000"></div>
+            <div><div>R1%</div><input id="y1_r1" type="number" value="2"></div>
+            <div><div>R2%</div><input id="y1_r2" type="number" value="6"></div>
+            <div><div>R3%</div><input id="y1_r3" type="number" value="10"></div>
+            <div><div>R4%</div><input id="y1_r4" type="number" value="14"></div>
+            <div><div>R5%</div><input id="y1_r5" type="number" value="17"></div>
+          </div>
+          <div style="font-size:.62rem;font-weight:700;margin:10px 0 4px;">标准税率</div>
+          <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));font-size:.54rem;">
+            <div><div>阈值</div><input id="y1_stdThreshold" type="number" value="5000000"></div>
+            <div><div>低层%</div><input id="y1_stdLow" type="number" value="15"></div>
+            <div><div>高层%</div><input id="y1_stdHigh" type="number" value="16"></div>
+          </div>
+          <div style="font-size:.62rem;font-weight:700;margin:10px 0 4px;">免税额</div>
+          <div style="display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));font-size:.52rem;">
+            <div><div>基本</div><input id="y1_allow_basic" type="number" value="132000"></div>
+            <div><div>已婚</div><input id="y1_allow_married" type="number" value="264000"></div>
+            <div><div>子女</div><input id="y1_allow_child" type="number" value="130000"></div>
+            <div><div>新生</div><input id="y1_allow_child_extra" type="number" value="130000"></div>
+            <div><div>≥60</div><input id="y1_allow_parent_old" type="number" value="50000"></div>
+            <div><div>≥60同住</div><input id="y1_allow_parent_old_live" type="number" value="50000"></div>
+            <div><div>55–59</div><input id="y1_allow_parent_mid" type="number" value="25000"></div>
+            <div><div>55–59同住</div><input id="y1_allow_parent_mid_live" type="number" value="25000"></div>
+            <div><div>伤残</div><input id="y1_allow_disabled" type="number" value="75000"></div>
+            <div><div>兄弟姊妹</div><input id="y1_allow_sibling" type="number" value="37500"></div>
+            <div><div>租金上限</div><input id="y1_rentCap" type="number" value="100000"></div>
+          </div>
+        </div>
+
+        <div style="background:#e5eef5;border:1px solid #c5d6e0;border-radius:12px;padding:10px 12px;">
+          <div class="switch-row" style="margin:0 0 8px;">
+            <span style="font-size:.6rem;font-weight:600;">复制至 Year2</span><input type="checkbox" id="y2_copyParams" checked>
+          </div>
+          <div style="font-size:.64rem;font-weight:700;margin-bottom:6px;">Year2 税阶 & 税率</div>
+          <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));font-size:.54rem;">
+            <div><div>Band1</div><input id="y2_band1" type="number" value="50000"></div>
+            <div><div>Band2</div><input id="y2_band2" type="number" value="50000"></div>
+            <div><div>Band3</div><input id="y2_band3" type="number" value="50000"></div>
+            <div><div>Band4</div><input id="y2_band4" type="number" value="50000"></div>
+            <div><div>R1%</div><input id="y2_r1" type="number" value="2"></div>
+            <div><div>R2%</div><input id="y2_r2" type="number" value="6"></div>
+            <div><div>R3%</div><input id="y2_r3" type="number" value="10"></div>
+            <div><div>R4%</div><input id="y2_r4" type="number" value="14"></div>
+            <div><div>R5%</div><input id="y2_r5" type="number" value="17"></div>
+          </div>
+          <div style="font-size:.62rem;font-weight:700;margin:10px 0 4px;">标准税率</div>
+          <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));font-size:.54rem;">
+            <div><div>阈值</div><input id="y2_stdThreshold" type="number" value="5000000"></div>
+            <div><div>低层%</div><input id="y2_stdLow" type="number" value="15"></div>
+            <div><div>高层%</div><input id="y2_stdHigh" type="number" value="16"></div>
+          </div>
+          <div style="font-size:.62rem;font-weight:700;margin:10px 0 4px;">免税额</div>
+          <div style="display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));font-size:.52rem;">
+            <div><div>基本</div><input id="y2_allow_basic" type="number" value="132000"></div>
+            <div><div>已婚</div><input id="y2_allow_married" type="number" value="264000"></div>
+            <div><div>子女</div><input id="y2_allow_child" type="number" value="130000"></div>
+            <div><div>新生</div><input id="y2_allow_child_extra" type="number" value="130000"></div>
+            <div><div>≥60</div><input id="y2_allow_parent_old" type="number" value="50000"></div>
+            <div><div>≥60同住</div><input id="y2_allow_parent_old_live" type="number" value="50000"></div>
+            <div><div>55–59</div><input id="y2_allow_parent_mid" type="number" value="25000"></div>
+            <div><div>55–59同住</div><input id="y2_allow_parent_mid_live" type="number" value="25000"></div>
+            <div><div>伤残</div><input id="y2_allow_disabled" type="number" value="75000"></div>
+            <div><div>兄弟姊妹</div><input id="y2_allow_sibling" type="number" value="37500"></div>
+            <div><div>租金上限</div><input id="y2_rentCap" type="number" value="100000"></div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <label>显示模式</label>
+        <select id="display_mode">
+          <option value="standard">标准结果</option>
+          <option value="detailed">显示累进分段</option>
+        </select>
+        <div class="inline-actions">
+          <button class="action" onclick="computeDual()">🧮 计算</button>
+          <button class="action secondary" onclick="exportConfig()">🗂️ 导出配置</button>
+        </div>
+        <div class="msg-line" id="msg_line"></div>
+        <div class="note">勾选“复制参数”时，Y1 税制改动会同步 Y2；取消后可单独调整。</div>
+      </div>
+    </div>
+
+    <div class="results-wrap" id="results" style="display:none;">
+      <h2 style="margin:0;font-size:.98rem;">📊 结果概览</h2>
+      <div class="year-results" id="yearResults"></div>
+      <div class="big-final">
+        <div>
+          <h2>两年度最终税款合计</h2>
+          <div id="sensitivityAlert" class="warn-pill" style="display:none;">提示：有年度累进 vs 标准接近</div>
+        </div>
+        <div class="big-val" id="combinedTotal">HK$ 0</div>
+      </div>
+
+      <div class="diff-box">
+        <h3>年度差异分析 (Y2 - Y1)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>指标</th><th>Year1</th><th>Year2</th><th>差额</th><th>变动%</th>
+            </tr>
+          </thead>
+          <tbody id="diffTableBody"></tbody>
+        </table>
+        <div id="planningNotes" style="margin-top:10px;font-size:.56rem;line-height:1.35;"></div>
+      </div>
+
+      <!-- 新增 缴税分期盒子 -->
+      <div class="pay-box" id="payBox">
+        <h3>💰 税金缴纳（简化：合并基数 → 2027年分两期）</h3>
+        <div style="max-width:420px;">
+          <label style="margin-bottom:4px;">基数模式</label>
+          <select id="pay_base_mode" style="width:100%;padding:8px 10px;border:2px solid #3b5661;border-radius:10px;background:#17303a;color:#e9f6ff;font-size:.78rem;">
+            <option value="final_final">Y1 Final + Y2 Final（按你当前要求）</option>
+            <option value="final_prov">Y1 Final + Y2 Provisional（评税通知书合并式）</option>
+          </select>
+        </div>
+        <div class="pay-grid" style="margin-top:14px;">
+          <div style="background:#1d3140;padding:12px 14px;border-radius:14px;border:1px solid #2f5464;">
+            <div style="font-size:.58rem;opacity:.8;letter-spacing:.5px;">合并基数 (Base)</div>
+            <div class="split-val" id="pay_base_val">HK$ 0</div>
+            <div style="font-size:.5rem;opacity:.7;margin-top:4px;" id="pay_base_formula"></div>
+          </div>
+          <div style="background:#1d3140;padding:12px 14px;border-radius:14px;border:1px solid #2f5464;">
+            <div style="font-size:.58rem;opacity:.8;">第1期 (75%) 2027年1月</div>
+            <div class="split-val" id="pay_first">HK$ 0</div>
+          </div>
+          <div style="background:#1d3140;padding:12px 14px;border-radius:14px;border:1px solid #2f5464;">
+            <div style="font-size:.58rem;opacity:.8;">第2期 (25%) 2027年4月</div>
+            <div class="split-val" id="pay_second">HK$ 0</div>
+          </div>
+          <div style="background:#214457;padding:12px 14px;border-radius:14px;border:1px solid #2f6074;">
+            <div style="font-size:.58rem;opacity:.85;">合计验证</div>
+            <div class="split-val" id="pay_check">HK$ 0</div>
+            <div style="font-size:.5rem;opacity:.7;margin-top:4px;">= 1st + 2nd</div>
+          </div>
+        </div>
+        <div id="pay_refund_box" style="display:none;margin-top:12px;" class="pill-info"></div>
+        <div class="pill-info" style="margin-top:14px;">
+          说明：为规划方便，将两年度税款或“Y1 Final + Y2 Provisional”合并视作同一票据，按 75% / 25% 于 2027年1月与4月缴付；此与真实官方分两年度发票时间有差别，仅供现金流估算。若需官方分年模式可再开启扩展。
+        </div>
+      </div>
+      <!-- 结束 新增缴税分期 -->
+
+      <div id="breakdowns" style="margin-top:22px;"></div>
+    </div>
+
+    <footer>
+      已恢复简化缴税功能：支持(Y1 Final + Y2 Final) 或 (Y1 Final + Y2 Provisional) 两种基数。若需：<br>
+      1) 官方票面双年度模式 2) 净现金流逐月曲线 3) 夫妻分别/合并自动对比 4) 边际节税矩阵 5) 第三年度滚动预测<br>
+      请继续提出。© Dual-Year HK Salaries Tax Planner
+    </footer>
+  </div>
+
+  <script>
+    const fmt = v => 'HK$ ' + Math.round(v).toLocaleString();
+    function val(id){return parseFloat(document.getElementById(id).value)||0;}
+    function get(id){return document.getElementById(id);}
+
+    function cloneBands(prefix){
+      return {
+        bands:[
+          {len:val(prefix+'_band1'), rate:val(prefix+'_r1')/100},
+          {len:val(prefix+'_band2'), rate:val(prefix+'_r2')/100},
+          {len:val(prefix+'_band3'), rate:val(prefix+'_r3')/100},
+          {len:val(prefix+'_band4'), rate:val(prefix+'_r4')/100},
+          {len:Infinity, rate:val(prefix+'_r5')/100}
+        ],
+        stdThreshold: val(prefix+'_stdThreshold'),
+        stdLow: val(prefix+'_stdLow')/100,
+        stdHigh: val(prefix+'_stdHigh')/100,
+        allow:{
+          basic: val(prefix+'_allow_basic'),
+          married: val(prefix+'_allow_married'),
+          child: val(prefix+'_allow_child'),
+          childExtra: val(prefix+'_allow_child_extra'),
+          pOld: val(prefix+'_allow_parent_old'),
+          pOldLive: val(prefix+'_allow_parent_old_live'),
+          pMid: val(prefix+'_allow_parent_mid'),
+          pMidLive: val(prefix+'_allow_parent_mid_live'),
+          disabled: val(prefix+'_allow_disabled'),
+          sibling: val(prefix+'_allow_sibling')
+        },
+        rentCap: val(prefix+'_rentCap')
+      };
+    }
+
+    function progressiveTaxCalc(taxable, bands){
+      let remain = taxable, tax=0, details=[];
+      for(const b of bands){
+        if(remain<=0) break;
+          const base = Math.min(b.len, remain);
+          const part = base * b.rate;
+          details.push({base,rate:b.rate,tax:part,cap:b.len});
+          tax += part;
+          remain -= base;
+      }
+      return {tax, details};
+    }
+
+    function computeAllowances(prefix, allowConf){
+      const status = get(prefix+'_status').value;
+      const c = parseInt(get(prefix+'_child').value)||0;
+      const cn = parseInt(get(prefix+'_child_new').value)||0;
+      const pOld = parseInt(get(prefix+'_pOld').value)||0;
+      const pOldLive = parseInt(get(prefix+'_pOldLive').value)||0;
+      const pMid = parseInt(get(prefix+'_pMid').value)||0;
+      const pMidLive = parseInt(get(prefix+'_pMidLive').value)||0;
+      const dis = parseInt(get(prefix+'_disabled').value)||0;
+      const sib = parseInt(get(prefix+'_sibling').value)||0;
+      const customOn = get(prefix+'_customAllow_on').checked;
+      if(customOn){
+        return {total: val(prefix+'_customAllow_val') || 0, detail:'自定义覆盖'};
+      }
+      let total=0, parts=[];
+      if(status==='married_joint'){total+=allowConf.married; parts.push('已婚');}
+      else {total+=allowConf.basic; parts.push('基本');}
+      if(c>0){total+=c*allowConf.child; parts.push('子女×'+c);}
+      if(cn>0){total+=cn*allowConf.childExtra; parts.push('新生×'+cn);}
+      if(pOld>0){total+=pOld*allowConf.pOld; parts.push('≥60×'+pOld);}
+      if(pOldLive>0){total+=pOldLive*allowConf.pOldLive; parts.push('≥60同住×'+pOldLive);}
+      if(pMid>0){total+=pMid*allowConf.pMid; parts.push('55–59×'+pMid);}
+      if(pMidLive>0){total+=pMidLive*allowConf.pMidLive; parts.push('55–59同住×'+pMidLive);}
+      if(dis>0){total+=dis*allowConf.disabled; parts.push('伤残×'+dis);}
+      if(sib>0){total+=sib*allowConf.sibling; parts.push('兄弟姊妹×'+sib);}
+      return {total, detail:parts.join(' | ')};
+    }
+
+    function computeYear(prefix, conf, fallbackLastYearTax){
+      const monthly = val(prefix+'_monthly');
+      const months = val(prefix+'_months') || 12;
+      const baseSalary = monthly * months;
+      const bonus = val(prefix+'_bonus');
+      const other = val(prefix+'_other');
+      const house = val(prefix+'_house');
+      const gross = baseSalary + bonus + other + house;
+
+      const mpf = Math.min(val(prefix+'_mpf'),18000);
+      const edu = Math.min(val(prefix+'_edu'),100000);
+      const rawHomeLoan = Math.min(val(prefix+'_home'),100000);
+      const rentAnnual = val(prefix+'_rent_month');
+      const rentCap = conf.rentCap || 100000;
+      const rentAllowed = Math.min(rentAnnual, rentCap);
+      const strategy = get(prefix+'_ded_strategy')?get(prefix+'_ded_strategy').value:'auto';
+      const vhis = val(prefix+'_vhis');
+      const tvc = Math.min(val(prefix+'_tvc'),60000);
+      const otherDed = val(prefix+'_otherDed');
+
+      let chosenType='None', chosenValue=0, droppedType='', droppedValue=0;
+      if(rawHomeLoan>0 && rentAllowed>0){
+        get(prefix+'_rent_conflict').style.display='block';
+        if(strategy==='auto'){
+          if(rawHomeLoan>=rentAllowed){chosenType='房贷';chosenValue=rawHomeLoan;droppedType='租金';droppedValue=rentAllowed;}
+          else {chosenType='租金';chosenValue=rentAllowed;droppedType='房贷';droppedValue=rawHomeLoan;}
+        } else if(strategy==='loan'){chosenType='房贷';chosenValue=rawHomeLoan;droppedType='租金';droppedValue=rentAllowed;}
+        else {chosenType='租金';chosenValue=rentAllowed;droppedType='房贷';droppedValue=rawHomeLoan;}
+      } else {
+        get(prefix+'_rent_conflict').style.display='none';
+        if(rawHomeLoan>0){chosenType='房贷';chosenValue=rawHomeLoan;}
+        else if(rentAllowed>0){chosenType='租金';chosenValue=rentAllowed;}
+      }
+
+      const coreDed = mpf + edu + vhis + tvc + otherDed;
+      const baseDed = coreDed + chosenValue;
+      const netPreCharity = gross - baseDed;
+
+      const charityRaw = val(prefix+'_charity');
+      let charityAllowed=0, charityNote='—';
+      if(charityRaw>=100){
+        const limit = netPreCharity * 0.35;
+        charityAllowed = Math.min(charityRaw, limit);
+        charityNote = charityRaw>limit ? '截断35%' : '有效';
+      } else if(charityRaw>0){
+        charityNote='<100不计';
+      }
+      const netAfterCharity = netPreCharity - charityAllowed;
+
+      const allowRes = computeAllowances(prefix, conf.allow);
+      const taxable = Math.max(0, netAfterCharity - allowRes.total);
+
+      const progRes = progressiveTaxCalc(taxable, conf.bands);
+      const progressiveTax = progRes.tax;
+
+      let standardTax=0;
+      if(netAfterCharity>0){
+        if(netAfterCharity <= conf.stdThreshold) standardTax = netAfterCharity * conf.stdLow;
+        else standardTax = conf.stdThreshold*conf.stdLow + (netAfterCharity-conf.stdThreshold)*conf.stdHigh;
+      }
+
+      const chosen = Math.min(progressiveTax, standardTax);
+      const basis = chosen===progressiveTax? '累进':'标准';
+
+      const reductionMode = get(prefix+'_reductionMode').value;
+      let reduction = 0;
+      if(reductionMode==='auto'){
+        reduction = Math.min(chosen,1500);
+      }
+      const finalTax = chosen - reduction;
+
+      const simplified = get(prefix+'_simplifiedProv').checked;
+      let lastYearTax = val(prefix+'_lastYearTax');
+      if(!lastYearTax && fallbackLastYearTax!=null){
+        lastYearTax = fallbackLastYearTax;
+      }
+      let estCurrent = finalTax;
+      if(simplified){
+        estCurrent = lastYearTax;
+      }
+      const manualAdj = val(prefix+'_manualAdj');
+      estCurrent = Math.max(0, estCurrent + manualAdj);
+      const provTotal = estCurrent;
+      const provPaid = val(prefix+'_provPaid');
+
+      return {
+        baseSalary, months,
+        gross, coreDed, chosenType, chosenValue, droppedType, droppedValue,
+        charityAllowed, charityNote,
+        netAfterCharity, allowances:allowRes.total, taxable,
+        progressiveTax, standardTax, chosen, basis, reduction, finalTax,
+        progDetails:progRes.details,
+        prov:{provTotal, provPaid},
+        effectiveProgressive: taxable>0? progressiveTax/Math.max(taxable,1):0,
+        effectiveStandard: netAfterCharity>0? standardTax/netAfterCharity:0
+      };
+    }
+
+    function buildCard(title,value,sub='',cls=''){
+      return `<div class="card ${cls}"><h4>${title}</h4><div class="value">${fmt(value)}</div><div class="sub">${sub||''}</div></div>`;
+    }
+
+    function computeDual(){
+      if(get('y2_copyParams').checked){
+        ['band1','band2','band3','band4','r1','r2','r3','r4','r5','stdThreshold','stdLow','stdHigh',
+         'allow_basic','allow_married','allow_child','allow_child_extra','allow_parent_old','allow_parent_old_live',
+         'allow_parent_mid','allow_parent_mid_live','allow_disabled','allow_sibling','rentCap'
+        ].forEach(k=>{get('y2_'+k).value = get('y1_'+k).value;});
+      }
+      if(get('y2_autoFill').checked){
+        const growth = (base,g) => base * (1 + (g||0)/100);
+        get('y2_monthly').value = growth(val('y1_monthly'), val('y2_growth_salary'));
+        get('y2_bonus').value = growth(val('y1_bonus'), val('y2_growth_bonus'));
+        get('y2_house').value = growth(val('y1_house'), val('y2_growth_house'));
+        get('y2_other').value = growth(val('y1_other'), val('y2_growth_other'));
+      }
+
+      const y1Conf = cloneBands('y1');
+      const y2Conf = cloneBands('y2');
+      const y1 = computeYear('y1', y1Conf, null);
+      const y2 = computeYear('y2', y2Conf, y1.finalTax);
+
+      const container = get('yearResults');
+      container.innerHTML='';
+
+      container.innerHTML += buildCard('Y1 年化基本薪资', y1.baseSalary, y1.months+' 个月');
+      container.innerHTML += buildCard('Y1 总收入', y1.gross,'含花红/其他/住房');
+      container.innerHTML += buildCard('Y1 核心扣除', y1.coreDed);
+      container.innerHTML += buildCard('Y1 房贷/租金选用', y1.chosenValue, y1.chosenType+(y1.droppedValue>0?(' | 放弃'+y1.droppedType+':'+fmt(y1.droppedValue)):''));
+      container.innerHTML += buildCard('Y1 慈善(允许)', y1.charityAllowed, y1.charityNote);
+      container.innerHTML += buildCard('Y1 净后(扣除+慈善)', y1.netAfterCharity);
+      container.innerHTML += buildCard('Y1 免税额', y1.allowances);
+      container.innerHTML += buildCard('Y1 应课税收入', y1.taxable, y1.taxable>0?'':'免税');
+      container.innerHTML += buildCard('Y1 累进税', y1.progressiveTax,'有效 '+(y1.effectiveProgressive*100).toFixed(2)+'%');
+      container.innerHTML += buildCard('Y1 标准税', y1.standardTax,'有效 '+(y1.effectiveStandard*100).toFixed(2)+'%');
+      container.innerHTML += buildCard('Y1 选用税额', y1.chosen, y1.basis,'accent');
+      container.innerHTML += buildCard('Y1 宽减', y1.reduction,'','success');
+      container.innerHTML += buildCard('Y1 最终税款', y1.finalTax,'','warn');
+      container.innerHTML += buildCard('Y1 Provisional(→2026/27)', y1.prov.provTotal,'估算');
+      container.innerHTML += buildCard('Y1 已缴本年 Provisional', y1.prov.provPaid,'','danger');
+
+      container.innerHTML += buildCard('Y2 年化基本薪资', y2.baseSalary, y2.months+' 个月','year2');
+      container.innerHTML += buildCard('Y2 总收入', y2.gross,'','year2');
+      container.innerHTML += buildCard('Y2 核心扣除', y2.coreDed,'','year2');
+      container.innerHTML += buildCard('Y2 房贷/租金选用', y2.chosenValue, y2.chosenType+(y2.droppedValue>0?(' | 放弃'+y2.droppedType+':'+fmt(y2.droppedValue)):''),'year2');
+      container.innerHTML += buildCard('Y2 慈善(允许)', y2.charityAllowed, y2.charityNote,'year2');
+      container.innerHTML += buildCard('Y2 净后(扣除+慈善)', y2.netAfterCharity,'','year2');
+      container.innerHTML += buildCard('Y2 免税额', y2.allowances,'','year2');
+      container.innerHTML += buildCard('Y2 应课税收入', y2.taxable,'','year2');
+      container.innerHTML += buildCard('Y2 累进税', y2.progressiveTax,'有效 '+(y2.effectiveProgressive*100).toFixed(2)+'%','year2');
+      container.innerHTML += buildCard('Y2 标准税', y2.standardTax,'有效 '+(y2.effectiveStandard*100).toFixed(2)+'%','year2');
+      container.innerHTML += buildCard('Y2 选用税额', y2.chosen, y2.basis,'year2 accent');
+      container.innerHTML += buildCard('Y2 宽减', y2.reduction,'','year2 success');
+      container.innerHTML += buildCard('Y2 最终税款', y2.finalTax,'','year2 warn');
+      container.innerHTML += buildCard('Y2 Provisional(→2027/28*)', y2.prov.provTotal,'估算','year2');
+      container.innerHTML += buildCard('Y2 已缴本年 Provisional', y2.prov.provPaid,'','year2 danger');
+
+      get('combinedTotal').textContent = fmt(y1.finalTax + y2.finalTax);
+
+      const sens = (Math.abs(y1.progressiveTax - y1.standardTax)/Math.max(y1.chosen,1) < 0.035) ||
+                   (Math.abs(y2.progressiveTax - y2.standardTax)/Math.max(y2.chosen,1) < 0.035);
+      get('sensitivityAlert').style.display = sens? 'inline-block':'none';
+
+      const rows = [
+        ['总收入', y1.gross, y2.gross],
+        ['核心扣除', y1.coreDed, y2.coreDed],
+        ['房贷/租金选用', y1.chosenValue, y2.chosenValue],
+        ['扣除+慈善合计', y1.coreDed + y1.chosenValue + y1.charityAllowed, y2.coreDed + y2.chosenValue + y2.charityAllowed],
+        ['净后(扣除+慈善)', y1.netAfterCharity, y2.netAfterCharity],
+        ['免税额', y1.allowances, y2.allowances],
+        ['应课税收入', y1.taxable, y2.taxable],
+        ['选用税额', y1.chosen, y2.chosen],
+        ['宽减', y1.reduction, y2.reduction],
+        ['最终税款', y1.finalTax, y2.finalTax],
+        ['Provisional (下一年度)', y1.prov.provTotal, y2.prov.provTotal]
+      ];
+      const diffBody = get('diffTableBody');
+      diffBody.innerHTML='';
+      rows.forEach(r=>{
+        const diff = r[2]-r[1];
+        diffBody.innerHTML += `<tr>
+          <td>${r[0]}</td>
+          <td>${fmt(r[1])}</td>
+          <td>${fmt(r[2])}</td>
+          <td style="color:${diff>0?'#c0392b':'#1f7a45'}">${diff>=0?'+':''}${fmt(diff)}</td>
+          <td style="color:${diff>0?'#c0392b':'#1f7a45'}">${r[1]===0?'—':((diff/r[1])*100).toFixed(2)+'%'}</td>
+        </tr>`;
+      });
+
+      let notes=[];
+      if(sens) notes.push('某年度累进与标准接近，可优化扣除结构。');
+      if(y1.chosenType!==y2.chosenType) notes.push('房贷与租金两年度选用不同，可评估跨年配置。');
+      if(y2.gross>y1.gross && y2.finalTax<=y1.finalTax) notes.push('收入上升但税额未同比上升，扣除利用率提高。');
+      get('planningNotes').innerHTML = notes.length ? '<strong>规划提示：</strong><br>'+notes.map(n=>'• '+n).join('<br>') : '无特别提示。';
+
+      // 缴税分期计算
+      const baseMode = get('pay_base_mode').value;
+      let base = 0, formula = '';
+      if(baseMode==='final_final'){
+        base = y1.finalTax + y2.finalTax;
+        formula = `Y1 Final ${fmt(y1.finalTax)} + Y2 Final ${fmt(y2.finalTax)}`;
+      } else {
+        base = y1.finalTax + y2.prov.provTotal;
+        formula = `Y1 Final ${fmt(y1.finalTax)} + Y2 Provisional ${fmt(y2.prov.provTotal)}`;
+      }
+      const refundBox = get('pay_refund_box');
+      if(base>0){
+        const first = Math.round(base*0.75);
+        const second = base - first;
+        get('pay_base_val').textContent = fmt(base);
+          get('pay_base_formula').textContent = formula;
+        get('pay_first').textContent = fmt(first);
+        get('pay_second').textContent = fmt(second);
+        get('pay_check').textContent = fmt(first+second);
+        refundBox.style.display='none';
+      } else if(base===0){
+        get('pay_base_val').textContent = fmt(0);
+        get('pay_base_formula').textContent = formula+' = 0';
+        get('pay_first').textContent = fmt(0);
+        get('pay_second').textContent = fmt(0);
+        get('pay_check').textContent = fmt(0);
+        refundBox.style.display='none';
+      } else {
+        // 负数：视为整体退款
+        get('pay_base_val').textContent = fmt(base);
+        get('pay_base_formula').textContent = formula+' ⇒ 负数';
+        get('pay_first').textContent = fmt(0);
+        get('pay_second').textContent = fmt(0);
+        get('pay_check').textContent = fmt(0);
+        refundBox.style.display='block';
+        refundBox.textContent = `Refund (整体)：${fmt(-base)} （基数为负）`;
+      }
+
+      // 详细累进
+      const dispMode = get('display_mode').value;
+      const bd = get('breakdowns');
+      bd.innerHTML='';
+      if(dispMode==='detailed'){
+        function detailTxt(arr,tax){
+          return arr.map((d,i)=>`段${i+1} 基数:${d.base.toLocaleString()} 税率:${(d.rate*100).toFixed(0)}% 税额:${Math.round(d.tax).toLocaleString()}${d.cap===Infinity?'':' (段长:'+d.cap.toLocaleString()+')'}`).join('\n')+
+            `\n合计: ${Math.round(tax).toLocaleString()}`;
+        }
+        bd.innerHTML = `
+          <h3 style="font-size:.72rem;margin:0 0 8px;">累进税分段明细</h3>
+          <div class="prog-break"><strong>Year1</strong>\n${detailTxt(y1.progDetails,y1.progressiveTax)}</div>
+          <div class="prog-break"><strong>Year2</strong>\n${detailTxt(y2.progDetails,y2.progressiveTax)}</div>`;
+      }
+
+      get('results').style.display='block';
+      get('results').scrollIntoView({behavior:'smooth'});
+
+      // 基数模式切换后无需重新点计算即可更新
+      get('pay_base_mode').onchange = ()=> {
+        computeDual(); // 直接重算刷新所有，简单可靠
+      };
+    }
+
+    ['y1','y2'].forEach(p=>{
+      get(p+'_customAllow_on').addEventListener('change',e=>{
+        get(p+'_customAllow_val').style.display = e.target.checked?'block':'none';
+      });
+    });
+
+    const paramIds = ['band1','band2','band3','band4','r1','r2','r3','r4','r5','stdThreshold','stdLow','stdHigh',
+      'allow_basic','allow_married','allow_child','allow_child_extra','allow_parent_old','allow_parent_old_live',
+      'allow_parent_mid','allow_parent_mid_live','allow_disabled','allow_sibling','rentCap'
+    ];
+    paramIds.forEach(id=>{
+      get('y1_'+id).addEventListener('input',()=>{
+        if(get('y2_copyParams').checked){
+          get('y2_'+id).value = get('y1_'+id).value;
+        }
+      });
+    });
+
+    function exportConfig(){
+      const cfg = {
+        year1:{
+          income:{monthly:val('y1_monthly'),months:val('y1_months'),bonus:val('y1_bonus'),other:val('y1_other'),house:val('y1_house')},
+          deductions:{
+            mpf:val('y1_mpf'),edu:val('y1_edu'),home:val('y1_home'),
+            rentAnnual:val('y1_rent_month'),strategy:get('y1_ded_strategy').value,
+            vhis:val('y1_vhis'),tvc:val('y1_tvc'),charity:val('y1_charity'),other:val('y1_otherDed')
+          },
+          allowances:{
+            status:get('y1_status').value,child:val('y1_child'),childNew:val('y1_child_new'),
+            pOld:val('y1_pOld'),pOldLive:val('y1_pOldLive'),
+            pMid:val('y1_pMid'),pMidLive:val('y1_pMidLive'),
+            disabled:val('y1_disabled'),sibling:val('y1_sibling'),
+            customOn:get('y1_customAllow_on').checked,customVal:val('y1_customAllow_val')
+          },
+          provisional:{
+            lastYearTax:val('y1_lastYearTax'),provPaid:val('y1_provPaid'),
+            simplified:get('y1_simplifiedProv').checked,
+            manualAdj:val('y1_manualAdj'),reductionMode:get('y1_reductionMode').value
+          },
+          taxParams:{
+            bands:{b1:val('y1_band1'),b2:val('y1_band2'),b3:val('y1_band3'),b4:val('y1_band4'),
+              r1:val('y1_r1'),r2:val('y1_r2'),r3:val('y1_r3'),r4:val('y1_r4'),r5:val('y1_r5')},
+            standard:{threshold:val('y1_stdThreshold'),low:val('y1_stdLow'),high:val('y1_stdHigh')},
+            allowances:{
+              basic:val('y1_allow_basic'),married:val('y1_allow_married'),child:val('y1_allow_child'),
+              childExtra:val('y1_allow_child_extra'),pOld:val('y1_allow_parent_old'),
+              pOldLive:val('y1_allow_parent_old_live'),pMid:val('y1_allow_parent_mid'),
+              pMidLive:val('y1_allow_parent_mid_live'),disabled:val('y1_allow_disabled'),sibling:val('y1_allow_sibling')
+            },
+            rentCap:val('y1_rentCap')
+          }
+        },
+        year2:{
+          autoFill:get('y2_autoFill').checked,
+          growth:{salary:val('y2_growth_salary'),bonus:val('y2_growth_bonus'),house:val('y2_growth_house'),other:val('y2_growth_other')},
+          income:{monthly:val('y2_monthly'),months:val('y2_months'),bonus:val('y2_bonus'),other:val('y2_other'),house:val('y2_house')},
+          deductions:{
+            mpf:val('y2_mpf'),edu:val('y2_edu'),home:val('y2_home'),
+            rentAnnual:val('y2_rent_month'),strategy:get('y2_ded_strategy').value,
+            vhis:val('y2_vhis'),tvc:val('y2_tvc'),charity:val('y2_charity'),other:val('y2_otherDed')
+          },
+          allowances:{
+            status:get('y2_status').value,child:val('y2_child'),childNew:val('y2_child_new'),
+            pOld:val('y2_pOld'),pOldLive:val('y2_pOldLive'),
+            pMid:val('y2_pMid'),pMidLive:val('y2_pMidLive'),
+            disabled:val('y2_disabled'),sibling:val('y2_sibling'),
+            customOn:get('y2_customAllow_on').checked,customVal:val('y2_customAllow_val')
+          },
+          provisional:{
+            lastYearTax:val('y2_lastYearTax'),provPaid:val('y2_provPaid'),
+            simplified:get('y2_simplifiedProv').checked,
+            manualAdj:val('y2_manualAdj'),reductionMode:get('y2_reductionMode').value
+          },
+          taxParams:{
+            copyParams:get('y2_copyParams').checked,
+            bands:{b1:val('y2_band1'),b2:val('y2_band2'),b3:val('y2_band3'),b4:val('y2_band4'),
+              r1:val('y2_r1'),r2:val('y2_r2'),r3:val('y2_r3'),r4:val('y2_r4'),r5:val('y2_r5')},
+            standard:{threshold:val('y2_stdThreshold'),low:val('y2_stdLow'),high:val('y2_stdHigh')},
+            allowances:{
+              basic:val('y2_allow_basic'),married:val('y2_allow_married'),child:val('y2_allow_child'),
+              childExtra:val('y2_allow_child_extra'),pOld:val('y2_allow_parent_old'),
+              pOldLive:val('y2_allow_parent_old_live'),pMid:val('y2_allow_parent_mid'),
+              pMidLive:val('y2_allow_parent_mid_live'),disabled:val('y2_allow_disabled'),sibling:val('y2_allow_sibling')
+            },
+            rentCap:val('y2_rentCap')
+          }
+        },
+        payment:{
+          baseMode:get('pay_base_mode').value
+        },
+        meta:{displayMode:get('display_mode').value,timestamp:new Date().toISOString()}
+      };
+      const text = JSON.stringify(cfg,null,2);
+      navigator.clipboard.writeText(text).then(()=>{
+        get('msg_line').textContent='配置已复制 (dual_year_tax_config.json)。';
+      }).catch(()=>{
+        get('msg_line').textContent='无法自动复制，已打印至控制台。'; console.log(text);
+      });
+    }
+  </script>
+</body>
+</html>
